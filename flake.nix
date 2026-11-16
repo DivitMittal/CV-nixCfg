@@ -50,8 +50,8 @@
       url = "git+ssh://git@github.com/DivitMittal/cv-data";
       flake = false;
     };
-    OS-nixCfg = {
-      url = "github:DivitMittal/OS-nixCfg";
+    infra-nixCfg = {
+      url = "github:DivitMittal/infra-nixCfg";
       flake = false;
     };
   };
