@@ -3,11 +3,11 @@
     "OS-nixCfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1784369634,
-        "narHash": "sha256-8S5FZ7zhFh4/Qt/5WKz+M40FtrqxdVBiN+IvxxNkbF8=",
+        "lastModified": 1792847331,
+        "narHash": "sha256-jPPgT0cFyB6gNkHvKGSFdL8DhnWfijWOIIdBUEpBs6E=",
         "owner": "DivitMittal",
         "repo": "OS-nixCfg",
-        "rev": "7197410dd5050f6c04de52150442c9febe7ca36b",
+        "rev": "3664288b4083a3f8877c382c47d7d81e325048d3",
         "type": "github"
       },
       "original": {
@@ -45,11 +45,11 @@
     "cv-data": {
       "flake": false,
       "locked": {
-        "lastModified": 1780585201,
-        "narHash": "sha256-TToBg2HuFDEallQBeeSSCZejqu3fkxNjObx3ZmFARrs=",
+        "lastModified": 1780585454,
+        "narHash": "sha256-vd5YwMozhMh6bjWHVSLh26pZUcBU+L4SgfTlR1JRxUw=",
         "ref": "refs/heads/main",
-        "rev": "e8845eb2d5c18fac884d7b6ef59fe46dd453ec61",
-        "revCount": 1,
+        "rev": "3930d38203ff96f7728c60ded7518eeffdd3591d",
+        "revCount": 2,
         "type": "git",
         "url": "ssh://git@github.com/DivitMittal/cv-data"
       },
@@ -166,11 +166,11 @@
     },
     "nixpkgs-2605": {
       "locked": {
-        "lastModified": 1784182977,
-        "narHash": "sha256-Hy8zg2HEcsk4WqowQK3UKRXz1fdQM7Z2un3nSyLbJaQ=",
+        "lastModified": 1792683697,
+        "narHash": "sha256-P4nss8/EUu51hOQDdkso+pCQBdt0DT/lrfXWaZEDnEA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "29c22b7761070f37c4c2b0dd6a8777f0bd43e268",
+        "rev": "752cbac9446602fbb78bdd1c3597455a3dd38432",
         "type": "github"
       },
       "original": {
