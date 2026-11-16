@@ -1,7 +1,7 @@
 <div id="top">
     <div align="center">
   <h1 align='center'>CV-nixCfg</h1>
-  <strong>A reproducible LaTeX CV framework powered by Nix flakes — personal data lives in a separate private repo.</strong>
+  <strong>A reproducible LaTeX CV framework powered by Nix flakes. Personal data lives in a separate private repo.</strong>
     </div>
 
 </div>
@@ -46,13 +46,13 @@
 
 ## Overview
 
-A [LaTeX](https://www.latex-project.org/) CV framework using the [moderncv](https://ctan.org/pkg/moderncv) document class. The entire toolchain — `texlive`, formatters, pre-commit hooks, CI, and Europass PDF automation — is declared in a [Nix flake](https://nixos.wiki/wiki/Flakes).
+A [LaTeX](https://www.latex-project.org/) CV framework using the [moderncv](https://ctan.org/pkg/moderncv) document class. The entire toolchain (`texlive`, formatters, pre-commit hooks, CI, and Europass PDF automation) is declared in a [Nix flake](https://nixos.wiki/wiki/Flakes).
 
 Personal data (name, contact info, CV sections, Europass XML) is supplied via a separate **`cv-data` flake input** so the framework can be open-sourced while keeping your content private.
 
-- **Template**: `tex/cv.tex` — preamble + `\input{cv-data/...}` section hooks
-- **Example data**: `data.example/` — placeholder structure showing what your data repo should contain
-- **Europass builder**: `europass/build.py` — Playwright automation for rendering via europass.europa.eu
+- **Template**: `tex/cv.tex`, the preamble plus `\input{cv-data/...}` section hooks
+- **Example data**: `data.example/`, a placeholder structure showing what your data repo should contain
+- **Europass builder**: `europass/build.py`, Playwright automation for rendering via europass.europa.eu
 
 ---
 
@@ -84,7 +84,7 @@ cv-data/
 nix flake lock --override-input cv-data "git+ssh://git@github.com/you/cv-data"
 ```
 
-3. Enter the devshell — it creates `tex/cv-data/` → your data's `tex/` automatically:
+3. Enter the devshell. It creates `tex/cv-data/` → your data's `tex/` automatically:
 
 ```sh
 nix develop   # or: direnv allow
@@ -166,7 +166,7 @@ nix flake check  # pre-commit hooks + formatting
 │   ├── devshells.nix            # devshell: texlive, Python, xmllint, Nix tools
 │   └── formatters.nix           # treefmt config (alejandra, deadnix, statix)
 ├── tex/
-│   └── cv.tex                   # LaTeX template — \input{cv-data/...} section hooks
+│   └── cv.tex                   # LaTeX template: \input{cv-data/...} section hooks
 ├── build-europass.sh            # Entry point for Europass PDF build
 ├── flake.nix                    # Flake entry point (flake-parts + import-tree)
 └── README.md
