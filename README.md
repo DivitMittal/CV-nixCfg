@@ -48,35 +48,26 @@
 
 A [LaTeX](https://www.latex-project.org/) CV framework using the [moderncv](https://ctan.org/pkg/moderncv) document class. The entire toolchain (`texlive`, formatters, pre-commit hooks, CI, and Europass PDF automation) is declared in a [Nix flake](https://nixos.wiki/wiki/Flakes).
 
-Personal data (name, contact info, CV sections, Europass XML) is supplied via a separate **`cv-data` flake input** so the framework can be open-sourced while keeping your content private.
+Personal data lives in a separate **`cv-data` flake input** so the framework can be open-sourced while keeping your content private. That data is a single **[JSON Resume](https://jsonresume.org/schema) document written in Nix** (`resume.nix`), and everything else is generated from it.
+
+```mermaid
+flowchart LR
+  R[cv-data/resume.nix] --> J[resume.json]
+  J --> T[tex/*.tex moderncv sections] --> P[cv.pdf]
+  J --> X[europass/cv.xml] --> V{XSD check}
+  J --> M[cv.md for career-ops]
+```
 
 - **Template**: `tex/cv.tex`, the preamble plus `\input{cv-data/...}` section hooks
-- **Example data**: `data.example/`, a placeholder structure showing what your data repo should contain
+- **Renderer**: `lib/render.py`, JSON Resume to moderncv LaTeX, Europass XML v3.4.0 and Markdown
+- **Example data**: `data.example/resume.nix`, a documented placeholder including the `x-` extension keys
 - **Europass builder**: `europass/build.py`, Playwright automation for rendering via europass.europa.eu
 
 ---
 
 ## Using Your Own Data
 
-1. Create a private repo (e.g. `you/cv-data`) with the layout shown in `data.example/`:
-
-```
-cv-data/
-├── tex/
-│   ├── header.tex       # \name, \phone, \email, \social, \extrainfo
-│   ├── summary.tex
-│   ├── skills.tex
-│   ├── experience.tex
-│   ├── research.tex
-│   ├── projects.tex
-│   ├── hackathons.tex
-│   ├── honours.tex
-│   ├── education.tex
-│   └── languages.tex
-├── europass/
-│   └── cv.xml
-└── final-pdfs/          # output PDFs written here by build scripts
-```
+1. Create a private repo (e.g. `you/cv-data`) containing a `resume.nix` (copy `data.example/resume.nix`). A plain `resume.json` also works, so any JSON Resume export can be dropped in.
 
 2. Override the `cv-data` input:
 
@@ -84,11 +75,14 @@ cv-data/
 nix flake lock --override-input cv-data "git+ssh://git@github.com/you/cv-data"
 ```
 
-3. Enter the devshell. It creates `tex/cv-data/` → your data's `tex/` automatically:
+3. Build, or enter the devshell (it symlinks `tex/cv-data/` to the generated sections):
 
 ```sh
-nix develop   # or: direnv allow
+nix build            # result/cv.pdf
+nix develop          # or: direnv allow
 ```
+
+Legacy data repos with hand-written `tex/` and `europass/` folders (no `resume.nix`) are passed through unchanged.
 
 ---
 
@@ -109,6 +103,10 @@ The devshell provides `texlive`, `python3` + Playwright, `xmllint`, `nixd`, `ale
 Compile the CV to PDF from inside the devshell:
 
 ```sh
+# Hermetic build from resume.nix
+nix build              # result/cv.pdf
+nix build .#cv-data    # generated tex/, europass/cv.xml, resume.json, cv.md
+
 # Auto-reruns as needed (recommended)
 cd tex && latexmk -pdf cv.tex
 
@@ -127,7 +125,7 @@ Build the Europass PDF (requires `EUROPASS_EMAIL` / `EUROPASS_PASSWORD` or `.env
 
 ```sh
 nix fmt          # format all Nix files
-nix flake check  # pre-commit hooks + formatting
+nix flake check  # pre-commit hooks + formatting + Europass XSD validation
 ```
 
 ---
@@ -140,20 +138,8 @@ nix flake check  # pre-commit hooks + formatting
 │   └── workflows/               # Generated GitHub Actions (do not edit)
 │       ├── flake-check.yml
 │       └── flake-lock-update.yml
-├── data.example/                # Placeholder cv-data layout (copy to your private repo)
-│   ├── europass/
-│   │   └── cv.xml
-│   └── tex/
-│       ├── header.tex
-│       ├── summary.tex
-│       ├── skills.tex
-│       ├── experience.tex
-│       ├── research.tex
-│       ├── projects.tex
-│       ├── hackathons.tex
-│       ├── honours.tex
-│       ├── education.tex
-│       └── languages.tex
+├── data.example/
+│   └── resume.nix               # Placeholder cv-data (JSON Resume in Nix)
 ├── europass/
 │   ├── build.py                 # Playwright automation for Europass PDF
 │   └── schema/                  # Vendored Europass XSD v3.4.0
@@ -163,8 +149,11 @@ nix flake check  # pre-commit hooks + formatting
 │   │   ├── flake-check.nix
 │   │   └── flake-lock-update.nix
 │   ├── checks.nix               # Pre-commit hooks via git-hooks.nix
+│   ├── cv-data.nix              # resume.nix -> generated cv-data, cv-pdf, XSD check
 │   ├── devshells.nix            # devshell: texlive, Python, xmllint, Nix tools
 │   └── formatters.nix           # treefmt config (alejandra, deadnix, statix)
+├── lib/
+│   └── render.py                # JSON Resume -> moderncv / Europass / Markdown
 ├── tex/
 │   └── cv.tex                   # LaTeX template: \input{cv-data/...} section hooks
 ├── build-europass.sh            # Entry point for Europass PDF build

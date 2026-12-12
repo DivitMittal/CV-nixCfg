@@ -4,7 +4,8 @@
 
 **CV-nixCfg** — an open-source LaTeX CV framework managed with a Nix flake. The framework is generic; personal data (CV sections, contact info, Europass XML) lives in a separate private `cv-data` flake input. The compiled template is `tex/cv.tex` (moderncv class, pdflatex/xelatex) which `\input{}`s section files from the cv-data input via a devshell symlink at `tex/cv-data/`.
 
-- `data.example/` — placeholder cv-data structure (copy to a private repo and override the flake input)
+- `data.example/resume.nix` — placeholder cv-data: a JSON Resume document in Nix (copy to a private repo and override the flake input)
+- `lib/render.py` — generates moderncv `tex/*.tex`, Europass `cv.xml` and `cv.md` from the JSON Resume; wired up in `flake/cv-data.nix`
 - `europass/build.py` — Playwright automation for Europass PDF, reads from `$CV_DATA_DIR`
 
 ## Dev environment
@@ -36,7 +37,7 @@ Build the Europass PDF (requires `EUROPASS_EMAIL`/`EUROPASS_PASSWORD` in shell o
 
 ## Using your own cv-data
 
-1. Create a private repo matching `data.example/` layout
+1. Create a private repo with a `resume.nix` (copy `data.example/resume.nix`); everything else is generated
 2. Override the flake input:
    ```sh
    nix flake lock --override-input cv-data "git+ssh://git@github.com/you/cv-data"
@@ -70,9 +71,10 @@ tex/
 europass/
   build.py             # Playwright automation for Europass PDF
   schema/              # Vendored Europass XSD v3.4.0
-data.example/          # Placeholder cv-data layout for users forking the framework
-  tex/                 # One .tex file per CV section
-  europass/cv.xml
+data.example/
+  resume.nix           # Placeholder canonical data (JSON Resume schema as Nix)
+lib/render.py          # JSON Resume -> tex/*.tex, europass/cv.xml, cv.md
+flake/cv-data.nix      # packages.cv-data / cv-pdf (default), checks.europass-xsd
 ```
 
 The flake uses `import-tree` to auto-import all `*.nix` files under `flake/`, so adding a new `.nix` file there is sufficient — no explicit import needed in `flake.nix`.

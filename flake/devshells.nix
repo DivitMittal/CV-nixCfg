@@ -10,8 +10,12 @@ in {
   perSystem = {
     pkgs,
     config,
+    cvTexlive,
     ...
-  }: {
+  }: let
+    # Generated from resume.nix when present, else the raw cv-data input.
+    cvData = config.packages.cv-data;
+  in {
     devshells.default = {
       # Tell Playwright where Chromium lives in the Nix store and stop it
       # from trying to download its own browser at runtime.
@@ -26,7 +30,7 @@ in {
         }
         {
           name = "CV_DATA_DIR";
-          value = "${inputs.cv-data}";
+          value = "${cvData}";
         }
       ];
       devshell = rec {
@@ -36,10 +40,10 @@ in {
           git-hooks.text = ''
             ${config.pre-commit.installationScript}
           '';
-          # Symlink cv-data flake input's tex/ into tex/cv-data so LaTeX
+          # Symlink the (generated) cv-data tex/ into tex/cv-data so LaTeX
           # \input{cv-data/header} etc. resolve without absolute paths.
           link-cv-data.text = ''
-            ln -sfn "${inputs.cv-data}/tex" "$PRJ_ROOT/tex/cv-data"
+            ln -sfn "${cvData}/tex" "$PRJ_ROOT/tex/cv-data"
           '';
         };
         packages = lib.attrsets.attrValues {
@@ -56,37 +60,8 @@ in {
           apm = customLib.mkUvxBin pkgs "apm" "--from apm-cli apm";
           ### Python + Playwright for europass/build.py
           python = pkgs.python3.withPackages (ps: [ps.playwright]);
-          ### LaTeX
-          texlive = pkgs.texlive.combine {
-            inherit
-              (pkgs.texlive)
-              ## Base (engines: pdflatex, xelatex, lualatex + latexmk)
-              scheme-small
-              ## CV classes
-              moderncv
-              ## Icons (email, github, linkedin, phone)
-              fontawesome5
-              ## Layout
-              geometry
-              enumitem
-              titlesec
-              parskip
-              ## Typography
-              microtype
-              lm # Latin Modern fonts
-              ## Colors & hyperlinks
-              xcolor
-              hyperref
-              ## Tables
-              booktabs
-              ## Graphics / timeline
-              pgf
-              ## Utilities
-              etoolbox
-              xifthen
-              ifmtarg
-              ;
-          };
+          ### LaTeX (shared with packages.cv-pdf, see flake/cv-data.nix)
+          texlive = cvTexlive;
         };
       };
     };

@@ -26,10 +26,12 @@ from playwright.sync_api import (
 )
 
 REPO = Path(__file__).resolve().parent.parent
-_CV_DATA = Path(os.environ.get("CV_DATA_DIR", str(REPO / "data.example")))
+# CV_DATA_DIR is the generated cv-data (a read-only Nix store path) set by
+# the devshell. Outside it, build with `nix build .#cv-data` and point here.
+_CV_DATA = Path(os.environ.get("CV_DATA_DIR", str(REPO / "result-cv-data")))
 XML = _CV_DATA / "europass" / "cv.xml"
 XSD = REPO / "europass" / "schema" / "v3.4.0" / "EuropassSchema.xsd"
-OUT_PDF = _CV_DATA / "final-pdfs" / "europass-cv.pdf"
+OUT_PDF = Path(os.environ.get("CV_OUT_DIR", str(REPO / "final-pdfs"))) / "europass-cv.pdf"
 PROFILE = Path.home() / ".cache" / "CV-nixCfg" / "europass-chromium"
 
 EUROPASS_HOME = "https://europass.europa.eu/en"
@@ -53,7 +55,7 @@ def validate_xml() -> None:
         fail(f"missing {XML}")
     if not XSD.exists():
         fail(f"missing {XSD}")
-    print(f"-> validating {XML.relative_to(REPO)} against vendored XSD")
+    print(f"-> validating {XML} against vendored XSD")
     subprocess.run(
         ["xmllint", "--noout", "--schema", str(XSD), str(XML)],
         check=True,
@@ -140,7 +142,7 @@ def main() -> None:
 
         page.goto(EUROPASS_MY, wait_until="domcontentloaded")
         manual_step(
-            f"upload {XML.relative_to(REPO)} via 'Import' or 'Upload XML' on the profile page"
+            f"upload {XML} via 'Import' or 'Upload XML' on the profile page"
         )
 
         with page.expect_download(timeout=300_000) as download_info:
@@ -148,7 +150,7 @@ def main() -> None:
         download = download_info.value
         download.save_as(str(OUT_PDF))
         print(
-            f"\n-> wrote {OUT_PDF.relative_to(REPO)} ({OUT_PDF.stat().st_size} bytes)"
+            f"\n-> wrote {OUT_PDF} ({OUT_PDF.stat().st_size} bytes)"
         )
 
         if not keep_open:

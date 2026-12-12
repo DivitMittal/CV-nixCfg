@@ -29,11 +29,11 @@
     "cv-data": {
       "flake": false,
       "locked": {
-        "lastModified": 1780585454,
-        "narHash": "sha256-vd5YwMozhMh6bjWHVSLh26pZUcBU+L4SgfTlR1JRxUw=",
+        "lastModified": 1797097901,
+        "narHash": "sha256-Ln6fQHacnQEkSVhsYPScObPfpBwVKtF1Q2KZ129IeNM=",
         "ref": "refs/heads/main",
-        "rev": "3930d38203ff96f7728c60ded7518eeffdd3591d",
-        "revCount": 2,
+        "rev": "048e3b868f9c0180227d3588ea9c56b6c1d35138",
+        "revCount": 3,
         "type": "git",
         "url": "ssh://git@github.com/DivitMittal/cv-data"
       },
