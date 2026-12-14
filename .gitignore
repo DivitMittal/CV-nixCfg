@@ -50,3 +50,6 @@ __pycache__/
 ## Europass PDF output (written by europass/build.py)
 final-pdfs/
 result-cv-data
+
+# Local career workspace
+/.career-ops/
